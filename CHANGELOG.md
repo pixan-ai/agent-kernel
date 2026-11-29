@@ -15,6 +15,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 
+- **The supervisor's check that a new bot is not already in the fleet now matches what it writes.** It looked for a line starting with the bot's id, but each line is `TELEGRAM_BOT_TOKEN=…`, so no line ever did; it now looks for `TELEGRAM_BOT_TOKEN=ID:`, since a bot's token starts with its id. Found while writing the project's book.
 - **The bug report asks for the log lines around the problem, no longer for the agent's screen**, which shows its private conversations. The log never prints a key or a token (`SUPPORT.md`). Found while writing the project's book.
 - SECURITY.md said the supported release was 1.0.x; it is 1.2.x, and a test now ties it to the CHANGELOG.
 
