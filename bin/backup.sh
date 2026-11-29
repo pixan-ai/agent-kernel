@@ -5,7 +5,7 @@
 # Does nothing unless BACKUP_REMOTE (an rclone remote, e.g. gdrive:agent-backups) and BACKUP_AGE_RECIPIENT (an age public key) are set.
 # The data is encrypted here, before it leaves: the storage provider only ever holds what the owner's private key can open.
 set -euo pipefail
-[ -n "${BACKUP_REMOTE:-}" ] || exit 0
+[ -n "${BACKUP_REMOTE:-}" ] && { [ "${1:-}" = restore ] || [ -n "${BACKUP_AGE_RECIPIENT:-}" ]; } || exit 0  # restore needs only the remote and the key
 export RCLONE_CONFIG=/data/ssh/rclone.conf
 if [ "${1:-}" = restore ]; then
   f=$(rclone lsf "$BACKUP_REMOTE" --include '*.tar.gz.age' | sort | tail -1); [ -n "$f" ] || { echo "no backup found in $BACKUP_REMOTE" >&2; exit 1; }
