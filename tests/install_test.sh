@@ -104,5 +104,8 @@ check "what the start reinstalls is not reported as a change" test ! -s /data/cu
 check "the start reinstalls from the root, with no uv configuration from the workspace (audit of 2026-11-18, M1)" bash -c 'grep -qx "/ 1" /data/uv-where && ! grep -vqx "/ 1" /data/uv-where'
 check "replaying again changes nothing in the record" test "$(md5sum < /data/tools.json)" = "$before"
 
+check "installs.sh with no mode exits 2 at once, even with its stdin open, and its help names replay and mark (found writing the book)" \
+  bash -c 'h=$(timeout 5 "$0" 2>&1 < <(sleep 10)); [ $? = 2 ] && grep -q "installs.sh replay" <<<"$h" && grep -q "installs.sh mark" <<<"$h"' "$BIN/installs.sh"
+
 find /data -mindepth 1 -delete; rm -rf "$STUBS" /tmp/replay.err
 echo "$FAILS failed"; exit $((FAILS > 0))

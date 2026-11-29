@@ -117,8 +117,8 @@ check "unanswered: a message left 15 minutes without an end of turn -> the owner
 check "...once, not every five minutes" test ! -s /data/curl-args
 check "the daily recycle's command (pkill) exists" test -x /usr/bin/pkill
 check "the daily recycle is at 4:00, after the 3:30 backup (audit, M9)" bash -c 'grep -qx "0 4 \* \* \* pkill -x script" "$0" && grep -qx "30 3 \* \* \* backup.sh" "$0"' "$BIN/system.cron"
-if command -v supercronic > /dev/null; then
-  check "the image's crontab is valid for supercronic" supercronic -quiet -test "$BIN/system.cron"
-fi
+fresh; : > /data/curl-args; env PATH="$STUBS:$BIN:$PATH" "$BIN/notify.sh" "$(printf 'a%.0s' {1..5000})"
+check "notify.sh sends a 5000-character message as its first 4000, within Telegram's limit (found writing the book)" grep -qE 'text=a{4000}$' /data/curl-args
+check "the image's crontab is valid for supercronic (missing supercronic fails, never skips)" supercronic -quiet -test "$BIN/system.cron"
 rm -rf "$STUBS"
 echo "$FAILS failed"; exit $((FAILS > 0))
