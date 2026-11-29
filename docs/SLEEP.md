@@ -7,7 +7,7 @@ Opt-in; the Railway template turns it on. An agent listens to Telegram by asking
 1. After `IDLE_SLEEP_MINUTES` without activity in the conversation, `start.sh` stops Claude.
 2. `doorbell.sh` tells Telegram to call this service when a message arrives (a webhook, protected by a secret only Telegram and the agent know) and waits. Nothing talks to the network any more, so a host that suspends idle containers (Railway Serverless) suspends this one.
 3. A message arrives. Telegram calls; the host wakes the container if it was suspended. The call is answered **503**, which makes Telegram keep the message.
-4. The webhook is removed and Claude starts with `--continue`. The **official plugin** receives the message the way it always does, by polling.
+4. The webhook is removed and Claude starts again, with `--continue`: the conversation goes on. The exception is the daily dream ([MEMORY.md](MEMORY.md)): it runs on the way to sleep, and if it did, it leaves `/data/fresh`, so the agent wakes into a new conversation that knows what the dream kept. The **official plugin** receives the message the way it always does, by polling.
 
 The doorbell never reads or forwards a message. That is why a message cannot be delivered twice, however often Telegram retries the call, and why messages sent in a row arrive once each, in order.
 

@@ -9,7 +9,7 @@ Settings that cannot live in the repository's files. Checked against the public 
 | 3 | Ruleset on `main` | on: pull request, `lint` and `build` green, no force push, no deletion | Nobody publishes without a green CI; no force push, no deletion | See below |
 | 4 | Secret scanning and push protection | on | | |
 | 5 | Actions: default workflow permissions | check | Read-only by default; workflows ask for more | Settings, Actions, General |
-| 6 | OpenSSF Best Practices badge | not registered | A public, reviewable checklist | Sign in at bestpractices.dev with GitHub and register the repository |
+| 6 | OpenSSF Best Practices badge | registered (project 16964), **passing** (checked 2026-11-29) | A public, reviewable checklist | Keep the answers current at bestpractices.dev/projects/16964 (sign in with GitHub); README shows the badge |
 | 7 | Container package visibility | after the first release | Public so anyone can pull. **Irreversible** | Package settings, Danger Zone, Change visibility |
 | 8 | Immutable releases | on (set by the owner) | A published release and its tag cannot be changed afterwards | Settings, General, Releases |
 | 9 | Renovate | installed | Updates every pinned version by pull request and merges it when CI is green (`renovate.json`) | Install the Renovate app (github.com/apps/renovate) on this repository only |

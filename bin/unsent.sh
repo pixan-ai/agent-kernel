@@ -2,7 +2,7 @@
 # The owner wrote in private and nothing went back: a model sometimes writes its answer in the terminal, which nobody reads, and ends
 # the turn without the reply tool (docs/LEARNINGS.md, "Telegram"). Three hooks of the managed policy call this, with their input on stdin.
 # Usage: unsent.sh in    (UserPromptSubmit) a message from the owner's private chat arrived: mark it. Groups are not marked: there, silence is often right.
-#        unsent.sh out   (PostToolUse of the Telegram tools) something was sent: clear the mark.
+#        unsent.sh out   (PostToolUse of reply, react or edit_message) something went back: clear the mark.
 #        unsent.sh stop  (Stop) the turn ends with the mark still there: send Claude back once to use the reply tool; if it ends again
 #                        without sending, send the owner what it wrote the first time. A mark, not a count: one reply clears it.
 set -uo pipefail; M=/data/cron/unsent

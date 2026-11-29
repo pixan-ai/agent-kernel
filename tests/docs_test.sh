@@ -86,7 +86,7 @@ check "...and every mention of railway ssh says how to drop to the agent's user,
 lines=$(cat bin/*.sh | grep -cvE '^[[:space:]]*(#|$)')
 # A prompt a newcomer gives to their own AI assistant to be walked through the setup (2026-11-24). It must say what the code does now.
 A=docs/SETUP-WITH-AI.md
-# A release moves the version in three places; the CHANGELOG leads and the other two must follow (docs/RELEASING.md).
+# A release moves the version in four places; the CHANGELOG leads and the other three must follow (docs/RELEASING.md).
 V=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+' CHANGELOG.md | tr -d '#[ ')
 for f in README.md docs/THREAT-MODEL.md; do check "$f says Status: $V, the latest version in the CHANGELOG" grep -q "Status: $V\." "$f"; done
 check "README shows the OpenSSF Scorecard badge, linked to the full report" grep -q "api.scorecard.dev/projects/github.com/pixan-ai/agent-kernel/badge.*scorecard.dev/viewer" README.md
@@ -149,6 +149,15 @@ check "the guide says how long until Railway shows Sleeping" grep -q "about 13 m
 # One tagline everywhere the project describes itself (GitHub's About, the Railway template, the site copy it).
 TAG="Claude Code-based 24/7 personal agent in 247 lines of Bash"
 for f in README.md docs/railway-template-overview.md docs/DEPLOY-RAILWAY.md; do check "$f carries the tagline" bash -c 'tr -d "*" < "$1" | grep -qF "$2"' _ "$f" "$TAG"; done
+# Drifts found while writing the project's book: each number or name the docs give is read from where the code sets it.
+n=$(wc -l < bin/doorbell.js); c=$(grep -cvE '^[[:space:]]*(//|$)' bin/doorbell.js)
+check "CODE.md gives bin/doorbell.js its $n lines ($c of code)" grep -qF "a $n-line listener, $c lines of code," docs/CODE.md
+check "SECRETS.md lists MANAGER_BOT_TOKEN, which FLEET.md tells the supervisor's owner to set" bash -c 'grep -q "^ *MANAGER_BOT_TOKEN=" docs/FLEET.md && grep -q "^| \`MANAGER_BOT_TOKEN\` |" docs/SECRETS.md'
+check "REPO-SETTINGS.md does not call the OpenSSF Best Practices badge unregistered while README shows it" bash -c '! { grep -q "bestpractices.dev/projects/[0-9]*/badge" README.md && grep "OpenSSF Best Practices badge" docs/REPO-SETTINGS.md | grep -qi "not registered"; }'
+age=$(grep -oE 'less than [0-9]+ minutes old' policy/CLAUDE.md)
+check "FLEET.md gives the age of a new bot's creation message the supervisor accepts, as policy/CLAUDE.md does (${age:-none found})" bash -c '[ -n "$0" ] && grep -qF "$0" docs/FLEET.md' "$age"
+cap=$(grep -oE '[0-9]+ characters' bin/dream.sh)
+check "MEMORY.md states the cap the dream writes MEMORY.md to (${cap:-none found})" bash -c '[ -n "$0" ] && grep -qF "$0" docs/MEMORY.md' "$cap"
 # 247 is a budget, not a target: a 24/7 agent within 247 lines. A change that needs a line finds one to give back (CONTRIBUTING.md).
 check "README's \"within 247 lines of Bash\" holds: $lines lines of code in bin/*.sh" test "$lines" -le 247
 echo "$FAILS failed"; exit $((FAILS > 0))

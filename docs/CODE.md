@@ -21,7 +21,7 @@ The scripts in `bin/` are the only code the project writes. Their lines of code 
 | `bin/notify.sh` | 5 | Sends one Telegram message |
 | `bin/screen.sh` | 1 | Shows the agent's screen as text |
 
-Two files in `bin/` are not Bash and are not counted: `bin/system.cron` (three schedule lines) and `bin/doorbell.js` (a 12-line listener run by Bun while the agent sleeps). Both are explained below.
+Two files in `bin/` are not Bash and are not counted: `bin/system.cron` (three schedule lines) and `bin/doorbell.js` (a 13-line listener, 10 lines of code, run by Bun while the agent sleeps). Both are explained below.
 
 Everything else is official: Claude Code, its Telegram plugin, and standard tools (`script`, `jq`, `curl`, `supercronic`, `rclone`, `age`, `sshd`).
 
@@ -59,14 +59,14 @@ The container's main process (after `tini`). It runs twice: first as root, then 
 13. **Jobs and heartbeat:** if the last heartbeat is older than five minutes, tell the owner which time was missed; then start the heartbeat (`/data/cron/alive`, every 30 seconds), `supercronic`, and `installs.sh replay` in the background.
 14. **The loop.** Each turn: `dream.sh` (once a day); if asleep, `doorbell.sh` waits for a message; then Claude starts in `script` (the terminal), continuing the last conversation unless the dream started a new one, with the Telegram channel. With sleep on, a background check stops Claude after `IDLE_SLEEP_MINUTES` without new conversation, and the loop goes round. Without sleep, when Claude exits, the script exits and the host restarts the container. A Claude that dies within a minute makes the next start open a fresh conversation and wait a minute, so a broken session does not loop.
 
-Tests: `tests/start_test.sh`, `tests/sleep_test.sh`.
+Test: `tests/start_test.sh`, the sleep loop included (`tests/sleep_test.sh` tests `doorbell.sh` and `doorbell.js`, below).
 
 ### `bin/unsent.sh`
 
 Makes sure a private message from the owner always gets an answer on Telegram. Three hooks call it:
 
 - `in` (a message arrives): if the prompt's first line is the plugin's tag for the owner's private chat, it sets a mark. Groups are not marked.
-- `out` (a Telegram tool sent something): it clears the mark.
+- `out` (the Telegram tool `reply`, `react` or `edit_message` was used): it clears the mark.
 - `stop` (the turn ends) with the mark still there: the first time, it sends Claude back with "send it with the reply tool"; if the turn ends again without sending, it sends the owner what Claude wrote the first time.
 
 A job or the dream, which run with their own configuration directory, are never held back. Test: `tests/unsent_test.sh`.
@@ -79,7 +79,7 @@ Run every five minutes by `supercronic`. It only observes, tells the owner and r
 2. The plan's limits, from the figures the status line keeps: tell the owner once when one passes 80%.
 3. Claude running but the Telegram plugin's process gone, seen twice in a row: tell the owner and restart Claude.
 
-Test: `tests/cron_test.sh`.
+Tests: `tests/cron_test.sh`; `tests/policy_test.sh` tests the pending mark and the status line whose figures it reads.
 
 ### `bin/notify.sh`
 
@@ -209,7 +209,7 @@ Test: `tests/policy_test.sh`.
 
 ### `policy/CLAUDE.md`
 
-The agent's managed instructions, in sections: limits it cannot change (denials, credentials, read-only config, no connectors, only `/data` survives), memory, scheduled jobs, fellow agents (including its own address), settings it changes itself, installing skills and tools, groups (who to answer, the silence rule, talking is not authority, super-users, no bot loops), and how to answer (always with the reply tool, in the writer's language, saying what it checked). Each rule that matters is held by a test in `tests/policy_test.sh`.
+The agent's managed instructions, in sections: limits it cannot change (denials, credentials, read-only config, no connectors, only `/data` survives), memory, scheduled jobs, fellow agents (including its own address), settings it changes itself, installing skills and tools, groups (who to answer, the silence rule, talking is not authority, super-users, no bot loops), the supervisor (only with `ENABLE_SUPERVISOR`: creating a fleet agent on its owner's private request, with the manager bot's token kept out of every message, [FLEET.md](FLEET.md)), and how to answer (always with the reply tool, in the writer's language, saying what it checked). Each rule that matters is held by a test in `tests/policy_test.sh`.
 
 ### `policy/stack.md`
 
