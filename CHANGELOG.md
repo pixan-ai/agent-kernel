@@ -15,6 +15,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 
+- **A backup with the storage set but no key to encrypt to no longer leaves an empty file at the provider**, which a later restore would have taken as the newest. `backup.sh` now does nothing until both `BACKUP_REMOTE` and `BACKUP_AGE_RECIPIENT` are set, as its comment and `docs/BACKUP.md` always said; restore still needs only the remote and the private key. `.env.example` now points to the two variables that turn backups on. Found while writing the project's book.
 - **The bug report asks for the log lines around the problem, no longer for the agent's screen**, which shows its private conversations. The log never prints a key or a token (`SUPPORT.md`). Found while writing the project's book.
 - SECURITY.md said the supported release was 1.0.x; it is 1.2.x, and a test now ties it to the CHANGELOG.
 
