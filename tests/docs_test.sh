@@ -97,6 +97,15 @@ check "the guide checks the key before deploying, asking for it without showing 
 check "PEERS.md declares the shared network in a compose override, so an update keeps it" bash -c 'grep -q "compose.override.yml" docs/PEERS.md && grep -q "external: true" docs/PEERS.md && grep -q "aliases:" docs/PEERS.md'
 check "compose.override.yml is git-ignored, so git pull never touches a server's own override" grep -qx "compose.override.yml" .gitignore
 check "CONTRIBUTING warns that the image tests delete /data, so they never run in a live agent" grep -q "never .*live agent" CONTRIBUTING.md
+# CONTRIBUTING's commands are CI's: every one-line step of the lint job, word for word, and the same image tests (found writing the book).
+check "CONTRIBUTING lists every one-line check of CI's lint job, word for word" bash -c 'sed -n "/^  lint:/,/^  build:/s/^ *run: \([^|\"].*\)/\1/p" .github/workflows/ci.yml > "$0"; [ -s "$0" ] && ! grep -vxFf CONTRIBUTING.md "$0"' "$(mktemp)"
+check "...and runs the same image tests as CI" bash -c 'a=$(grep -m1 -oE "for t in [a-z ]+;" .github/workflows/ci.yml) && [ "$a" = "$(grep -m1 -oE "for t in [a-z ]+;" CONTRIBUTING.md)" ]'
+# A hook is killed at its timeout: one that sends a notice must outlast notify.sh's curl, once per notify.sh call on its path (found writing the book).
+check "every hook that can send a notice outlasts notify.sh's curl limit, once per call" bash -c 'm=$(grep -oE "curl .*-m [0-9]+" bin/notify.sh | grep -oE "[0-9]+$"); [ -n "$m" ] || exit 1
+  jq -r ".hooks[][].hooks[] | \"\(.timeout // 0) \(.command)\"" policy/managed-settings.json | { while read -r t c; do
+    read -r s a _ <<<"$c"; n=$(grep -o "notify\.sh" <<<"$c" | wc -l)
+    [ ! -f "bin/$s" ] || [ -z "$a" ] || n=$((n + $(sed -n "/^  $a)/{:l;/;;/{p;q};N;bl}" "bin/$s" | grep -o "notify\.sh" | wc -l)))
+    ((n == 0 || t > n * m)) || { echo "  timeout ${t}s is not above $n x ${m}s: ${c:0:60}" >&2; f=1; }; done; [ -z "${f:-}" ]; }'
 # What code does not prevent, a person must look for: the weekly review is required, says who, what and where, and is in the threat model (decided 2026-11-25).
 check "the guide makes a weekly review by the owner or a super-user required" grep -q "^## 8. Review your agents every week (required)" docs/GETTING-STARTED.md
 check "...and says where to look: notices, settings, installs, conversations and logs" bash -c 'f=docs/GETTING-STARTED.md; for w in "Setting changed" "What have you installed" "SSH_ORIGINAL_COMMAND=transcript" "docker compose logs" "Deploy Logs"; do sed -n "/^## 8\. Review/,/^## /p" "$f" | grep -qF "$w" || exit 1; done'

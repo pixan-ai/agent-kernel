@@ -15,7 +15,7 @@ KEPT=(/data/settings /data/cron/jobs /data/cron/prompts /data/cron/crontab /data
 REPLAY='^(uv pip install|uv tool install|bun add -g) '
 GONE='^(uv pip uninstall|uv tool uninstall|bun remove -g) '  # recorded too, so that what was uninstalled does not come back
 SPEC='^(@[a-z0-9._-]+/)?[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?([=<>!~@]=?[A-Za-z0-9.*+,<>=~-]*)*$'
-in=$( [[ ${1:-} =~ ^(replay|mark)$ ]] || cat )
+in=$( [ "${1:-}" != record ] || cat )  # only record has a hook's input on stdin
 field() { jq -r "$1 // \"\"" <<<"$in"; }
 # Installs: the first file changed since the last look, by change time, which cannot be set back (left out: the bytecode a first import
 # writes, and the lock files a tool takes while it runs). The settings: by content, since the plugin touches its own files at start.
@@ -49,5 +49,5 @@ case "${1:-}" in
       for ((i = 3; i < ${#w[@]}; i++)); do [[ ${w[i]} =~ $SPEC ]] || { [ "${w[i]} ${w[i+1]:-}" = "--python /data/tools/venv/bin/python" ] && ((i++)); } || continue 2; done
       "${w[@]}" < /dev/null > /dev/null 2>&1 && echo "installs: reinstalled: $c" >&2 || echo "installs: could not reinstall (not fatal): $c" >&2
     done ;;
-  *) sed -n '2,6p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,8p' "$0" >&2; exit 2 ;;
 esac
