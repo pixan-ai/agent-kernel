@@ -104,7 +104,7 @@ Every change it makes to its own settings is confirmed to you in private ([SETTI
 
 ## 6. What to expect day to day
 
-- **Every night at 4:00** the agent restarts, consolidates the day into its memory and begins a new conversation. It is away for a minute or two. The next day it knows what it kept, not the literal wording of yesterday.
+- **Every night at 4:00** the agent restarts, consolidates the day into its memory and begins a new conversation. If it is asleep then, this happens the next time it goes to sleep or starts ([MEMORY.md](MEMORY.md)). It is away for a minute or two. The next day it knows what it kept, not the literal wording of yesterday.
 - **When the Claude plan runs low** you get one notice at 80% of the 5-hour or the weekly limit, and the reason if a job or the nightly memory is stopped by it. With an API key there are no such figures and no notice.
 - **Every change to its settings** (a group, a super-user, a job, a fellow agent) reaches you as a private notice, whoever asked for it.
 - **If you turned on the optional sleep** ([SLEEP.md](SLEEP.md)), the first message after a quiet period takes a few seconds longer.
@@ -260,7 +260,7 @@ When someone else asks for one of these, the agent says that you or a super-user
 | Back online. I was down from … | The agent was down for more than five minutes; jobs due meanwhile did not run |
 | My Telegram channel was down … Restarting | The watchdog found the Telegram plugin gone and restarted Claude |
 | ⚠️ Tonight's backup failed | The nightly backup could not be sent (only when backups are on) |
-| ⏳ I received a message more than 10 minutes ago … | A message is still unanswered |
+| ⏳ I received a message more than 10 minutes ago … | Claude has not ended its turn ten minutes after a message came in (still working, or stuck) |
 | An answer in plain text, without the usual formatting, or "⚠️ I received your message and have no answer to send" | Claude wrote its answer in its terminal and did not send it, also after being told to; the agent sent it for it ([LEARNINGS.md](LEARNINGS.md), "Telegram"). One is harmless; if it keeps happening, restart the agent and report it |
 
 ## Self-improvement: installing skills and tools
