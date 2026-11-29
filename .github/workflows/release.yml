@@ -94,6 +94,8 @@ jobs:
       packages: write
       id-token: write
       attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     env:
       IMAGE: ghcr.io/${{ github.repository }}
       HUB: ${{ vars.DOCKERHUB_REPOSITORY }}
@@ -182,3 +184,54 @@ jobs:
             docker buildx imagetools create -t "$t" "${t%:*}@$DIGEST"
             test "$(docker buildx imagetools inspect "$t" --format '{{json .Manifest}}' | jq -r .digest)" = "$DIGEST"
           done
+
+  github-release:
+    name: GitHub Release with signed assets
+    needs: publish
+    # The release of the tag, made here and not by hand, so it carries signed assets (OpenSSF Scorecard, Signed-Releases): the image
+    # digest, signed keyless with the same identity as the image (*.sigstore.json), and the image's provenance (*.intoto.jsonl).
+    # Runs no code from the repository (no checkout), so it is the only job that may write contents.
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_IMAGE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: read
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      HUB: ${{ vars.DOCKERHUB_REPOSITORY }}
+      DIGEST: ${{ needs.publish.outputs.digest }}
+      TAG: ${{ github.ref_name }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: The image digest, signed keyless, and the image's provenance
+        run: |
+          cd "$RUNNER_TEMP"
+          name="agent-kernel-${TAG#v}"
+          for ref in "$IMAGE" ${HUB:+"docker.io/$HUB"}; do echo "$ref@$DIGEST"; done > "$name.digest.txt"
+          cosign sign-blob --yes --bundle "$name.digest.txt.sigstore.json" "$name.digest.txt"
+          cosign verify-blob --bundle "$name.digest.txt.sigstore.json" \
+            --certificate-identity-regexp "^https://github.com/${GH_REPO}/\.github/workflows/release\.yml@refs/tags/v.+$" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$name.digest.txt"
+          # The attestation the publish job made and verified, as GitHub stores it: one Sigstore bundle per line, its subject this digest.
+          gh api "repos/$GH_REPO/attestations/$DIGEST" | jq -c '.attestations[].bundle' > "$name.intoto.jsonl"
+          jq -se --arg d "${DIGEST#sha256:}" 'length > 0 and all(.[]; .dsseEnvelope.payload | @base64d | fromjson | any(.subject[]; .digest.sha256 == $d))' "$name.intoto.jsonl"
+      - name: Create the release, assets attached before it is published (releases here are immutable)
+        run: |
+          cd "$RUNNER_TEMP"
+          name="agent-kernel-${TAG#v}"
+          assets=("$name.digest.txt" "$name.digest.txt.sigstore.json" "$name.intoto.jsonl")
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" != true ]; then
+              echo "a published release of $TAG already exists and cannot take assets: tag without making a release by hand (docs/RELEASING.md)"; exit 1
+            fi
+            gh release upload "$TAG" "${assets[@]}" --clobber
+            gh release edit "$TAG" --draft=false
+          else
+            pre=(); [[ "$TAG" != *-* ]] || pre=(--prerelease)
+            gh release create "$TAG" "${assets[@]}" --verify-tag --title "$TAG" "${pre[@]}" \
+              --notes "Image: \`$IMAGE@$DIGEST\`, signed keyless with cosign. What changed: CHANGELOG.md. How to verify it and these assets: docs/RELEASING.md."
+          fi
