@@ -16,12 +16,15 @@
 ## Before you open a pull request
 
 ```bash
-shellcheck bin/*.sh tests/*.sh
+shellcheck bin/*.sh tests/*.sh host/launchpad/agent-launchpad-start
+jq -r '.. | objects | select(has("command")) | .command' policy/managed-settings.json | while IFS= read -r c; do printf '%s\n' "$c" | shellcheck -s sh - || exit 1; done
+bash tests/docs_test.sh
+bash tests/launchpad_test.sh
+bash tests/workflows_test.sh
 jq empty policy/managed-settings.json
 hadolint Dockerfile
+! git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'
 docker build -t agent-kernel .
-bash tests/docs_test.sh
-bash tests/workflows_test.sh
 for t in start tools policy cron peer config backup sleep dream install unsent; do
   docker run --rm --user 0 --entrypoint bash -v "$PWD/tests:/tests:ro" agent-kernel "/tests/${t}_test.sh" || break
 done
@@ -33,7 +36,7 @@ The tests that run inside the image start by emptying `/data`: run them only in 
 
 A change to `bin/` comes with a test in `tests/` that runs the script and checks what it does (exit code, files, output). Break the value the test guards and make sure it turns red.
 
-CI runs the same checks. Never commit `.env` or any real credential.
+CI runs the same checks (`tests/docs_test.sh` keeps this list equal to its lint job and its image tests). On the built image it also runs every tool as the agent's user, starts the real entrypoint, checks that the publishable base stays non-root, and scans both targets for vulnerabilities (Trivy). Never commit `.env` or any real credential.
 
 ## Updates from Renovate
 
