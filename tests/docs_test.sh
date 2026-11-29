@@ -104,6 +104,7 @@ check "the threat model lists the weekly review as a human control that finds pr
 for f in docs/PRIVACY.md docs/FAQ.md docs/ROADMAP.md SUPPORT.md CODE_OF_CONDUCT.md docs/decisions/README.md docs/FLEET.md; do check "README links $f" grep -qF "($f)" README.md; done
 for f in docs/decisions/0*.md; do check "the decisions index lists $(basename "$f")" grep -qF "($(basename "$f"))" docs/decisions/README.md; done
 check "SECURITY.md supports the current version" bash -c 'v=$(grep -m1 -oE "^## \[[0-9]+\.[0-9]+" CHANGELOG.md | tr -d "#[ "); grep -q "now $v\.x" SECURITY.md'
+check "SECURITY.md says how changes are reviewed with one maintainer, and its scope names host/launchpad/, which runs as root (found writing the book)" bash -c 'grep -q "^## How changes are reviewed" SECURITY.md && grep -q "single maintainer" SECURITY.md && grep -q "^In scope:.*host/launchpad/" SECURITY.md'
 # The code manual covers every file the agent runs, and its line table matches the code.
 for f in bin/* policy/* host/launchpad/*; do check "CODE.md explains $f" grep -q "^### .*\`$f\`" docs/CODE.md; done
 for f in bin/*.sh; do n=$(grep -cvE '^[[:space:]]*(#|$)' "$f"); check "CODE.md gives $f its $n lines" grep -q "^| \`$f\` | $n |" docs/CODE.md; done

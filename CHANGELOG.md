@@ -20,6 +20,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Changed
 
+- **SECURITY.md says how changes are reviewed with a single maintainer**: required CI, a test that fails first, an AI code review and published external reviews, and why the Scorecard's Code-Review check stays low on purpose. Its scope now names `policy/CLAUDE.md` and `host/launchpad/`, which gives an agent one command that runs as root. Found while writing the project's book.
 - One tagline: "Claude Code-based 24/7 personal agent in 247 lines of Bash", in the README, the Railway template's overview and its suggested description; a test keeps the three equal. GitHub's About and the website are set by hand to the same words.
 - PEERS.md: the network declared in `compose.override.yml` was verified on a Linux server to keep two agents and their aliases across a recreation of the containers.
 - GETTING-STARTED.md: a weekly review of every agent by the owner or a super-user is required, and the guide says who, what and where: the notices, the installed tools and settings, the conversations, the log, and what to look for. The threat model lists it as a human control that finds problems late and prevents none.

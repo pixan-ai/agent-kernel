@@ -19,8 +19,19 @@ Only the latest commit on `main` and the latest release (now 1.2.x) receive fixe
 
 ## Scope
 
-In scope: the Dockerfile, `bin/*`, `policy/managed-settings.json`, the CI workflows and the documentation claims about them.
+In scope: the Dockerfile, `bin/*`, `policy/managed-settings.json` and `policy/CLAUDE.md`, the host configuration in `host/launchpad/` (it gives an agent one command that runs as root, through `sudo`), the CI workflows and the documentation claims about them.
 Out of scope: vulnerabilities in Claude Code or the official Telegram plugin; report those to Anthropic: https://www.anthropic.com/responsible-disclosure-policy
+
+## How changes are reviewed
+
+agent-kernel has a single maintainer, so no second person approves a pull request before it is merged, and the OpenSSF Scorecard's Code-Review check scores low. This is a decision, not an oversight: an approval from a second account of the same person, or from a bot, would score but would review nothing. What every change goes through instead:
+
+- **Required CI on `main`**: lint and the full test suite in the built image must be green before a merge (`.github/workflows/ci.yml`).
+- **A test that fails first**: every change brings a test that fails without it and passes with it ([CONTRIBUTING.md](CONTRIBUTING.md)).
+- **An AI code review** (Claude Code's `/code-review`) before the pull request is opened. It does not replace a human reviewer.
+- **Read-only external reviews** of the whole project, with their findings published ([docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), [docs/FINDINGS.md](docs/FINDINGS.md)).
+
+A contributor who would like to review pull requests is welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security level by host
 
