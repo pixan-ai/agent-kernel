@@ -24,7 +24,7 @@ Without the variable, only `ghcr.io` gets the image. GitHub's attestation is sto
    git push origin v1.1.0
    ```
 
-   Push only the tag: do not make the GitHub Release by hand. The repository's releases are immutable: once published, neither the tag nor the assets can change, so a release published by hand could never take the signed assets, and the workflow stops with an error if it finds one. (1.0.0 and 1.1.0 were made by hand, with **Releases → Draft a new release**; they, and 1.2.0, have no assets.) A draft made by hand is fine: the workflow attaches the assets and publishes it.
+   Push only the tag: do not make the GitHub Release by hand. The repository's releases are immutable: once published, neither the tag nor the assets can change, so a release published by hand could never take the signed assets, and the workflow stops with an error if it finds one. (1.0.0 and 1.1.0 were made by hand, with **Releases → Draft a new release**, a new tag on `main` and **Publish release**, so their tags are not signed; they, and 1.2.0, have no assets.) A draft release for a tag you already pushed is fine: the workflow attaches the assets to it and publishes it.
 
 3. Watch the workflow. Without `PUBLISH_IMAGE` only the acceptance job runs; the publish and GitHub Release jobs show as skipped. A new package is **private** at first: after the first publish, make it public in the package settings (irreversible) and check it is linked to the repository.
 4. Run the verification below once from a machine that has no trust in the workflow.
