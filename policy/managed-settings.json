@@ -114,7 +114,7 @@
           {
             "type": "command",
             "command": "installs.sh record",
-            "timeout": 25
+            "timeout": 45
           }
         ]
       },
@@ -135,7 +135,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 15,
+            "timeout": 25,
             "command": "notify.sh \"⚠️ Agent stopped: $(jq -r .error). Check the credential and the plan limits.\""
           }
         ]
@@ -148,7 +148,7 @@
           {
             "type": "command",
             "command": "installs.sh record",
-            "timeout": 25
+            "timeout": 45
           }
         ]
       }
