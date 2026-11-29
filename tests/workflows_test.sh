@@ -67,7 +67,8 @@ hub() { grep -q "name=docker.io/\${{ vars.DOCKERHUB_REPOSITORY }},enable=" "$1" 
 check "a release also publishes to Docker Hub when it is configured, signed and verified there" hub .github/workflows/release.yml
 
 # What is signed is what was checked: the published digest itself (audit of 2026-11-18, M4), and the test registry is pinned too (B10).
-pub=$(sed -n '/^  publish:/,$p' .github/workflows/release.yml)
+job() { awk -v j="  $1:" '$0 == j { f = 1; print; next } f && /^  [a-z][a-z0-9_-]*:$/ { exit } f' .github/workflows/release.yml; }
+pub=$(job publish)
 checked_first() { local s n c; s=$(grep -n 'Sign (keyless)' <<<"$pub" | cut -d: -f1); n=$(grep -n 'command -v claude' <<<"$pub" | cut -d: -f1); c=$(grep -n 'image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}' <<<"$pub" | cut -d: -f1)
   [ -n "$s" ] && [ -n "$n" ] && [ -n "$c" ] && [ "$n" -lt "$s" ] && [ "$c" -lt "$s" ]; }
 check "the publish job checks the pushed digest (no Claude Code, no fixable CRITICAL) before signing it" checked_first
@@ -77,6 +78,13 @@ tagged_last() { local v t; v=$(grep -n "$2" <<<"$1" | tail -1 | cut -d: -f1); t=
   grep -q 'push-by-digest=true' <<<"$1" && ! grep -qE '^ +tags: [^|]' <<<"$1" && [ -n "$v" ] && [ -n "$t" ] && [ "$t" -gt "$v" ]; }
 check "a release pushes by digest and adds its version tags only after it is checked, signed and verified" tagged_last "$pub" 'gh attestation verify'
 check "...and the release path rehearses that on every pull request" tagged_last "$acc" 'verification with the wrong key must fail'
+# Scorecard's Signed-Releases check looks for *.sigstore.json (and the like) and *.intoto.jsonl among a GitHub Release's assets; the three
+# releases made before had none. The workflow creates the release itself, with the image digest signed keyless and its provenance.
+rel=$(job github-release)
+signed_assets() { grep -q 'cosign sign-blob --yes --bundle' <<<"$rel" && grep -q 'cosign verify-blob' <<<"$rel" && grep -q '\.sigstore\.json' <<<"$rel" \
+  && grep -q '\.intoto\.jsonl' <<<"$rel" && grep -q 'gh release create "$TAG"' <<<"$rel" && grep -qE '^      contents: write$' <<<"$rel" && grep -qE '^      id-token: write$' <<<"$rel" \
+  && test "$(grep -c 'contents: write' .github/workflows/release.yml)" = 1; }
+check "a release tag creates the GitHub Release with signed assets (a .sigstore.json bundle and an .intoto.jsonl provenance), and only that job may write contents" signed_assets
 check "the throwaway registry of the release path is pinned by digest" grep -qE 'image: registry:3@sha256:[0-9a-f]{64}' .github/workflows/release.yml
 
 gate=$(grep -B2 -A8 'Trivy, blocking' .github/workflows/ci.yml)
