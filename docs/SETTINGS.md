@@ -23,7 +23,7 @@ Technically every agent holding a listed key can do this. Who *should* is a matt
 
 ## What cannot be changed this way
 
-The owner, the Claude and Telegram credentials and the peer keys. `config.sh` accepts only the settings above; over SSH only `group`, `admin` and `drop` with a numeric id.
+The owner, the Claude and Telegram credentials and the peer keys. `config.sh` accepts only the settings above, plus three commands that change no setting by request: `show` prints the settings and the jobs' prompts (the agent uses it to list them), and two that are internal: `apply` rebuilds the plugin's access list and the crontab (`start.sh`), and `done NAME` removes a delivered one-off job without a notice (`job.sh`; it refuses a recurring one). Over SSH only `group`, `admin` and `drop` with a numeric id.
 
 ## Read before relying on it
 

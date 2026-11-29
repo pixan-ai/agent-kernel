@@ -20,10 +20,10 @@ Telegram ──► official plugin (MCP channel) ──► claude (interactive, 
 ```
 
 - The `script` command provides the pty. No tmux.
-- No supervisor process: if `claude` exits, the container exits and the host restarts it. `watchdog.sh` covers what that cannot see: a Telegram channel that died while Claude kept running, a message left unanswered and a plan limit running out.
+- No supervisor process: if `claude` exits, the container exits and the host restarts it. `watchdog.sh` covers what that cannot see: a Telegram channel that died while Claude kept running, a turn still not ended ten minutes after a message came in, and a plan limit running out (a private message left without a reply is `unsent.sh`'s job).
 - Behavior is controlled with `.md` files (`CLAUDE.md`) and one managed settings file.
 
-New here? Follow [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md): from nothing to an agent that answers, step by step. Or let your own AI assistant walk you through it: [docs/SETUP-WITH-AI.md](docs/SETUP-WITH-AI.md) has a prompt to paste into Claude or Grok. Something wrong: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). What it is and every feature, in plain words: [docs/PRODUCT.md](docs/PRODUCT.md). How every script and policy file works: [docs/CODE.md](docs/CODE.md).
+New here? Follow [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md): from nothing to an agent that answers, step by step. Or let your own AI assistant walk you through it: [docs/SETUP-WITH-AI.md](docs/SETUP-WITH-AI.md) has a prompt to paste into Claude or Grok (not yet tested with a newcomer: the guide is the tried path). Something wrong: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). What it is and every feature, in plain words: [docs/PRODUCT.md](docs/PRODUCT.md). How every script and policy file works: [docs/CODE.md](docs/CODE.md).
 
 ## Quick start (Docker)
 
@@ -98,7 +98,7 @@ The full picture is in the [threat model](docs/THREAT-MODEL.md). Report vulnerab
 
 | For | Read |
 |---|---|
-| Installing and using one agent | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md), or [docs/SETUP-WITH-AI.md](docs/SETUP-WITH-AI.md) with your own AI assistant |
+| Installing and using one agent | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md), or [docs/SETUP-WITH-AI.md](docs/SETUP-WITH-AI.md) with your own AI assistant (not yet tested with a newcomer) |
 | Something is wrong | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | Several agents for a team or a company, with a supervisor | [docs/FLEET.md](docs/FLEET.md) |
 | Common questions | [docs/FAQ.md](docs/FAQ.md) |
@@ -124,7 +124,7 @@ bin/dream.sh                  the daily dream: consolidate memory, then a clean 
 bin/doorbell.sh               the opt-in sleep: wait for Telegram to announce a message (see docs/SLEEP.md)
 bin/doorbell.js               the listener Telegram calls while the agent sleeps
 bin/backup.sh                 nightly encrypted backup, and restore onto an empty volume (see docs/BACKUP.md)
-bin/watchdog.sh               tells the owner about a message left unanswered and a plan limit past 80%, and restarts when the Telegram plugin is gone
+bin/watchdog.sh               tells the owner about a turn not ended ten minutes after a message and a plan limit past 80%, and restarts when the Telegram plugin is gone
 bin/notify.sh                 one Telegram message to the owner
 bin/unsent.sh                 the owner's private message always gets an answer on Telegram, also when Claude wrote it only in its terminal
 bin/installs.sh               records what the agent installs and tells the owner; reinstalls it at start (see docs/GETTING-STARTED.md)

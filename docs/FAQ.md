@@ -68,7 +68,7 @@ No. It is an independent open-source project that runs Anthropic's official Clau
 So that anyone can read and audit what was added to the official tools. A test holds the number ([CODE.md](CODE.md)).
 
 **How do I update?**
-Railway: redeploy on the new version. Your own server: `git pull` and `docker compose up -d --build` ([GETTING-STARTED.md](GETTING-STARTED.md#updates-and-how-to-go-back)).
+It depends on how the agent was installed: from the one-click Railway template, from your own copy of the repository on Railway, or on your own server. Each path is in [GETTING-STARTED.md, Updates](GETTING-STARTED.md#updates-and-how-to-go-back).
 
 **Something is wrong.**
 See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

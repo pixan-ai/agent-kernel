@@ -1,6 +1,6 @@
 # Getting started: from nothing to an agent that answers
 
-For someone who has never run this. About 20 minutes. You need a Telegram account and a Claude subscription (or an Anthropic API key). Prefer to be walked through it? Paste the prompt in [SETUP-WITH-AI.md](SETUP-WITH-AI.md) into Claude, Grok or another assistant.
+For someone who has never run this. About 20 minutes. You need a Telegram account and a Claude subscription (or an Anthropic API key). Prefer to be walked through it? Paste the prompt in [SETUP-WITH-AI.md](SETUP-WITH-AI.md) into Claude, Grok or another assistant. It has not yet been tested with a newcomer, so keep this guide open beside it.
 
 After the installation everything else is done **by talking to the agent**: adding groups, scheduling jobs, pointing it at fellow agents. You come back to the host only to change a credential (and, on Railway, once to [let updates reach the agent by themselves](#updates-and-how-to-go-back)).
 
@@ -244,7 +244,7 @@ When someone else asks for one of these, the agent says that you or a super-user
 
 **To have something installed**, just ask for the task ("turn this video into a GIF"): if the agent lacks a tool it says which one and why, and installs it if you are the owner or a super-user. Documents and office files need nothing: every agent has them. Voice and video need one install, below.
 
-**What you are told, and why nothing is blocked by pattern.** Installed tools live in two folders on the agent's disk; every change there is recorded and told to you. Its settings and jobs are meant to change only through its own settings command, which always tells you; a change made any other way is told to you too, marked "by hand". Until 2026-11-18 a hook also tried to refuse installs by matching commands. Every audit found another way to write the same thing, while the refusals that mattered in practice came from the agent itself and from Claude Code's own checks, so it was removed: the agent decides, you see what it did.
+**What you are told, and why nothing is blocked by pattern.** Installed tools live in four folders on the agent's disk (`/data/bin`, `/data/tools` and two skills folders, `/data/config/skills` and `/data/workspace/.claude/skills`); every change there is recorded and told to you. Its settings and jobs are meant to change only through its own settings command, which always tells you; a change made any other way is told to you too, marked "by hand". Until 2026-11-18 a hook also tried to refuse installs by matching commands. Every audit found another way to write the same thing, while the refusals that mattered in practice came from the agent itself and from Claude Code's own checks, so it was removed: the agent decides, you see what it did.
 
 **What you receive in private**, whoever made the change:
 

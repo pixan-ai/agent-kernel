@@ -37,7 +37,7 @@ with `BACKUP_REMOTE=r2:<bucket>/agent-backups`.
 
 ## What is in a backup
 
-Everything under `/data` except what the image or the variables rebuild at every start (the plugin, the Telegram credentials file, the screen log) and the keys in `/data/ssh`.
+Everything under `/data` except what the image or the variables rebuild at every start (the plugin, the Telegram credentials file, the screen log), the keys in `/data/ssh`, and the error files of the dream and the jobs (`/data/cron/*.err`).
 
 ## Restore
 

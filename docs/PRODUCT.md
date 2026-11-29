@@ -71,7 +71,7 @@ An agent always listening to Telegram looks busy to its host and is billed aroun
 
 ### Watching itself
 
-A watchdog restarts Claude if the Telegram channel dies while Claude keeps running, tells the owner when a message waits more than ten minutes, and warns before the Claude plan limit runs out. After a downtime, the owner is told what did not run. When Claude Code or the plugin changes version, the owner is told, with how to go back.
+A watchdog restarts Claude if the Telegram channel dies while Claude keeps running, tells the owner when a turn has not ended ten minutes after a message came in (a private message left without a reply is caught by `unsent.sh`), and warns before the Claude plan limit runs out. After a downtime, the owner is told what did not run. When Claude Code or the plugin changes version, the owner is told, with how to go back.
 
 ### Backups
 

@@ -48,9 +48,9 @@ Make its peer key now: `ssh-keygen -t ed25519 -N '' -f supervisor_key` creates `
    sudo install -o root -g root -m 644 my-authorized_keys /etc/ssh/authorized_keys.d/launchpad
    sudo sshd -t && sudo systemctl reload ssh
    ```
-5. **A dedicated clone** for the fleet's agents, at the same version as the supervisor, with an empty `.env`. Never point the fleet at a running agent's folder: its `.env` would reach every new agent.
+5. **A dedicated clone** for the fleet's agents, at the same version as the supervisor, with an empty `.env`. Never point the fleet at a running agent's folder: its `.env` would reach every new agent. The supervisor ships in 1.3.0, which is not tagged yet (the latest release is 1.2.0, without it): until it is, clone `main`, as the supervisor's own folder is, and once it is, use `--branch v1.3.0` here and check out the same tag in the supervisor's folder.
    ```bash
-   sudo git clone --branch v1.3.0 https://github.com/pixan-ai/agent-kernel /opt/agent-launchpad
+   sudo git clone --branch main https://github.com/pixan-ai/agent-kernel /opt/agent-launchpad
    sudo touch /opt/agent-launchpad/.env
    ```
 6. **What every fleet agent gets from the host.** Fill in the owner id, the Console key, the time zone, and the fleet's peer keys: make a fleet key pair as in step 3; `FLEET_PEER_SSH_KEY` is its private key, and `FLEET_PEER_PUBLIC_KEYS` holds its public key and `supervisor_key.pub`, one per line, in quotes.
@@ -89,7 +89,7 @@ Write to the supervisor in private: "create an agent called junior". It will:
 
 1. agree the name with you;
 2. send you a link; open it and confirm in Telegram (you may change the bot's username there);
-3. check that the new bot was created by you, a minute ago, and is new;
+3. check that Telegram's message announcing the new bot comes from you, is less than 30 minutes old, and names a bot not yet in the fleet;
 4. get the bot's token and write it to `/srv/agent-fleet/junior.env`, without showing it;
 5. turn the bot's Group Privacy off and Bot-to-Bot on;
 6. start it, and judge by the result whether it really started;

@@ -72,8 +72,8 @@ FROM base AS agent
 # Claude Code's stable channel (about a week old, skipping releases with major regressions): Renovate opens a pull request when it
 # moves, CI builds and tests it, and only then does a host get it. To go back, set CLAUDE_CODE_VERSION on the host and redeploy.
 # Floor 2.1.319: the policy's denyInsteadOfPrompting needs it, and an older Claude Code ignores it, so an unattended agent could wait
-# on a prompt. An older version fails the build (the host keeps its previous deployment). Until the stable channel reaches the
-# floor, the version stays at 2.1.319: Renovate only proposes newer versions.
+# on a prompt. An older version fails the build (the host keeps its previous deployment). The pinned version below is above the
+# floor; Renovate only proposes newer versions, so a stable channel that falls behind the pin leaves it where it is.
 # The official installer is not pinned by hash (OpenSSF Scorecard notes it): Anthropic updates it in place, and it checks the
 # checksum of the Claude Code it downloads; the version it installs is pinned below and checked after.
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
