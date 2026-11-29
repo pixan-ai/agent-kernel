@@ -23,6 +23,8 @@ printf 'TELEGRAM_BOT_TOKEN=123:SECRET\nOWNER_TELEGRAM_ID=42\n' > /data/config/ch
 
 env PATH="$STUBS:$BIN:$PATH" "$BIN/backup.sh"
 check "not configured -> does nothing, quietly" one_file 0
+env PATH="$STUBS:$BIN:$PATH" BACKUP_REMOTE="$R" "$BIN/backup.sh"
+check "storage set but no key to encrypt with -> does nothing, and leaves no empty file at the provider" one_file 0
 backup
 check "a backup is one file at the storage provider" one_file 1
 check "...that nobody can read without the owner's key" unreadable
