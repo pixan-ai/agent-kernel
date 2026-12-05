@@ -21,8 +21,8 @@ RUN curl -fsSL -o /usr/local/bin/supercronic "https://github.com/aptible/supercr
 
 # uv (Astral) installs Python packages and tools quickly and in isolation. Pinned by version and checksum.
 # renovate: datasource=github-release-attachments depName=astral-sh/uv
-ARG UV_VERSION=0.13.10
-ARG UV_SHA256=bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c
+ARG UV_VERSION=0.13.13
+ARG UV_SHA256=f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
 RUN curl -fsSL -o /tmp/uv.tgz "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz" \
  && echo "${UV_SHA256}  /tmp/uv.tgz" | sha256sum -c - && tar -xzf /tmp/uv.tgz -C /usr/local/bin --strip-components=1 --no-same-owner && rm /tmp/uv.tgz
 
