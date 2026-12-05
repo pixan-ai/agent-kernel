@@ -30,7 +30,7 @@ RUN curl -fsSL -o /tmp/uv.tgz "https://github.com/astral-sh/uv/releases/download
 # resolved at build time): markitdown (PDF, Word, Excel, PowerPoint to text), python-docx, python-pptx and openpyxl (making them; run
 # with `python-docs`). Voice and video are not in the image (their FFmpeg is GPL): the agent installs them when asked (policy/stack.md).
 # renovate: datasource=pypi depName=markitdown
-ARG MARKITDOWN=0.1.9
+ARG MARKITDOWN=0.1.10
 # renovate: datasource=pypi depName=python-docx
 ARG PYTHON_DOCX=1.2.0
 # renovate: datasource=pypi depName=python-pptx
