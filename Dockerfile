@@ -59,7 +59,9 @@ USER 1001
 # reply tool before its first answer. A session that answered without searching wrote to a terminal nobody reads, and the owner saw
 # "typing…" and then nothing (seen live, 2026-11-22; anthropics/claude-code#95011, #88932). Loaded upfront, reply is there from the first
 # message. Cost: every MCP tool's definition travels with each turn (docs/LEARNINGS.md, "Telegram").
-ENV LANG=C.UTF-8 DISABLE_AUTOUPDATER=1 CLAUDE_CONFIG_DIR=/data/config TELEGRAM_STATE_DIR=/data/config/channels/telegram CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false CLAUDE_CODE_DISABLE_CRON=1 \
+# CLAUDE_CODE_DISABLE_AUTO_MEMORY=1: Claude Code's own memory index grows until its end is cut at load; the agent's one memory is
+# /data/workspace/MEMORY.md, which the dream rewrites every night (docs/LEARNINGS.md, "Memory").
+ENV LANG=C.UTF-8 DISABLE_AUTOUPDATER=1 CLAUDE_CONFIG_DIR=/data/config TELEGRAM_STATE_DIR=/data/config/channels/telegram CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false CLAUDE_CODE_DISABLE_CRON=1 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 \
     ENABLE_TOOL_SEARCH=false
 # What the agent installs (bin/installs.sh) lives on the volume, and comes after the image's own commands in PATH.
 ENV PATH="${PATH}:/data/bin" VIRTUAL_ENV=/data/tools/venv UV_TOOL_DIR=/data/tools/uv UV_TOOL_BIN_DIR=/data/bin UV_LINK_MODE=copy \

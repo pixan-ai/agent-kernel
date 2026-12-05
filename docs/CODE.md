@@ -194,7 +194,7 @@ Copied into the supervisor's folder as `compose.override.yml`: it turns on `ENAB
 
 | Event | What runs | For |
 |---|---|---|
-| `SessionStart` | the date, the bot's own name, the memory | the agent knows the time, who it is and what it remembers |
+| `SessionStart` | the date, the bot's own name; in a second hook, the memory (a hook's output over 10,000 characters is not shown whole) | the agent knows the time, who it is and what it remembers |
 | `UserPromptSubmit` | recent job deliveries; the pending mark; `unsent.sh in` | context, the 10-minute watch, the answer guarantee |
 | `PreToolUse` (reply) | a check of attached files | the reply tool can only attach files from the workspace and the inbox |
 | `PostToolUse` (file and shell tools) | `installs.sh record` | installs and hand changes are recorded and told |

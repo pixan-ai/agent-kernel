@@ -158,6 +158,11 @@ age=$(grep -oE 'less than [0-9]+ minutes old' policy/CLAUDE.md)
 check "FLEET.md gives the age of a new bot's creation message the supervisor accepts, as policy/CLAUDE.md does (${age:-none found})" bash -c '[ -n "$0" ] && grep -qF "$0" docs/FLEET.md' "$age"
 cap=$(grep -oE '[0-9]+ characters' bin/dream.sh)
 check "MEMORY.md states the cap the dream writes MEMORY.md to (${cap:-none found})" bash -c '[ -n "$0" ] && grep -qF "$0" docs/MEMORY.md' "$cap"
+# Claude Code shows a hook's output whole only up to 10000 characters (measured on the pinned 2.1.326, 2026-12-05): over that the
+# model gets a 2 KB preview. So what the dream may write must fit in what the start hook shows, and that under the limit.
+shown=$(jq -r '.hooks.SessionStart[0].hooks[1].command' policy/managed-settings.json | grep -oE 'head -c [0-9]+' | grep -oE '[0-9]+$'); dream=${cap%% *}
+check "the dream's cap (${dream:-none}) fits in what the start hook shows of MEMORY.md (${shown:-none}), and that leaves room under a hook's 10000 characters" test "${dream:-99999}" -lt "${shown:-0}" -a "${shown:-99999}" -le 9500
+check "Claude Code's own memory is switched off in the image, so the agent has one memory (docs/LEARNINGS.md)" grep -q 'CLAUDE_CODE_DISABLE_AUTO_MEMORY=1' Dockerfile
 # 247 is a budget, not a target: a 24/7 agent within 247 lines. A change that needs a line finds one to give back (CONTRIBUTING.md).
 check "README's \"within 247 lines of Bash\" holds: $lines lines of code in bin/*.sh" test "$lines" -le 247
 echo "$FAILS failed"; exit $((FAILS > 0))
