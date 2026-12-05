@@ -14,8 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 
 # Supercronic runs the scheduled jobs (docs/CRON.md). Pinned by version and checksum.
 # renovate: datasource=github-release-attachments depName=aptible/supercronic
-ARG SUPERCRONIC_VERSION=v0.2.51
-ARG SUPERCRONIC_SHA256=cc232108374e8e2b537045f2d5eaa1229f619db314c3ba6a14d38b35dc0aa123
+ARG SUPERCRONIC_VERSION=v0.2.52
+ARG SUPERCRONIC_SHA256=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
 RUN curl -fsSL -o /usr/local/bin/supercronic "https://github.com/aptible/supercronic/releases/download/${SUPERCRONIC_VERSION}/supercronic-linux-amd64" \
  && echo "${SUPERCRONIC_SHA256}  /usr/local/bin/supercronic" | sha256sum -c - && chmod 755 /usr/local/bin/supercronic
 
