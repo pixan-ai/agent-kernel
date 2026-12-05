@@ -65,7 +65,8 @@ for c in "${cmds[@]}"; do check "hook command parses: ${c:0:44}..." parses "$c";
 mkdir -p "$(dirname "$CREDS")"
 says() { session_start | grep "$1" > /dev/null; }  # not grep -q: it stops reading at the first match and the hook dies of SIGPIPE
 silent_about() { ! says "$1"; }
-session_start() { env -i PATH=/usr/bin:/bin sh -c "$(hook '.hooks.SessionStart[0].hooks[0].command')" 2>&1; }
+session_start() { hook '.hooks.SessionStart[0].hooks[].command | @base64' | while read -r c; do env -i PATH=/usr/bin:/bin sh -c "$(echo "$c" | base64 -d)" 2>&1; done; }
+memory_hook() { env -i PATH=/usr/bin:/bin sh -c "$(hook '.hooks.SessionStart[0].hooks[1].command')" 2>&1; }  # its own command: Claude Code replaces a hook's output over 10000 characters with a short preview
 echo '{"ok":true,"result":{"id":555,"username":"Test_bot","first_name":"Test"}}' > "$(dirname "$CREDS")/me.json"
 check "SessionStart tells the agent the date" says "The current date and time is"
 check "...and its own Telegram bot name and id" says "You are the Telegram bot @Test_bot (shown as Test), id 555"
@@ -88,6 +89,9 @@ check "...closed by an end mark as its last line, so a memory cut by anything on
 check "a memory file that outgrew what is shown is not cut in silence: the agent is told what it is missing" says "MEMORY.md is too long"
 check "...and still sees the beginning" says "first line"
 check "...without the end mark: it is not the whole file" silent_about "end of MEMORY.md"
+check "...in a hook of its own and under the 10000 characters of a hook's output that Claude Code shows whole: over that the agent got 2 KB, no mark and no notice (measured on 2.1.326, 2026-12-05)" bash -c 'n=$(wc -c); [ "$n" -gt 9000 ] && [ "$n" -lt 10000 ]' < <(memory_hook)
+mem_says() { memory_hook | grep "$1" > /dev/null; }
+check "...and that hook carries the notice, which used to be the part cut off" mem_says "MEMORY.md is too long"
 rm /data/workspace/MEMORY.md
 check "...without showing the bot token" silent_about "123:abc"
 
