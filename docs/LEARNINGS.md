@@ -8,7 +8,11 @@ Numbers marked *measured* come from real agents, not estimates.
 
 **A cap on lines is a cap on the wrong axis.** What cuts a memory file on its way into the context is characters. An earlier fleet *measured* two independent limits, characters and about 200 lines; which one binds depends on line width, crossing near 124 characters per line. There is also no single character threshold: one agent was cut at 24,974 characters while another loaded 24,994.
 Rule: budget characters as well as lines, and never certify a size by a constant.
-Here: the dream is told 150 lines and 15,000 characters; the start hook shows at most 20,000.
+Here: the dream is told 150 lines and 8,000 characters; the start hook shows at most 9,000 bytes.
+
+**The channel has a limit of its own.** Claude Code shows a hook's output whole up to 10,000 characters; over that the model gets a preview of about 2 KB and a file path (*measured* on 2.1.326, 2026-12-05; the limit is per hook). The first numbers here, 15,000 and 20,000, were sized against the memory file's limits and never against the hook that carries it, so the notice for a memory that is too long sat in the part that was cut.
+Rule: size what is injected against the limit of the way it is injected, and measure what the model received, not what the script printed.
+Here: the memory has a hook to itself, and two tests tie the dream's cap to what the hook shows and that to the limit (`tests/docs_test.sh`, `tests/policy_test.sh`).
 
 **Truncation is silent.** A memory cut on the way in looks complete to the agent reading it. One agent was cut six times in three days and never noticed (*measured*).
 Rule: detect a cut by comparison, not by a threshold: the end of what is on disk against the end of what arrived. It survives the harness changing its limits or its warnings.
@@ -27,7 +31,7 @@ Rule: enforce a budget where the write happens, not in a prompt.
 Here: **not applied.** The dream rewrites the index every night, so growth is bounded to one day, and the end mark exposes a cut at the next start. A check on every write would be more code than that risk justifies today. Revisit if an agent is ever cut in practice.
 
 **Two memories are one too many.** Claude Code has its own memory index, cut at 200 lines or 25 KB. An agent that writes to both has neither whole.
-Here: the instructions name one file. Claude Code's own memory is not switched off: we could not confirm the setting for it.
+Here: the instructions name one file, and Claude Code's own memory is switched off in the image (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, from its documentation; the effect is not verified yet).
 
 ## Watchers
 
