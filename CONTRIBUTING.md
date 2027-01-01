@@ -42,9 +42,11 @@ CI runs the same checks (`tests/docs_test.sh` keeps this list equal to its lint 
 
 Renovate opens a pull request for every pinned version that moves and merges it itself once CI is green ([how updates work](docs/GETTING-STARTED.md#updates-and-how-to-go-back)). A Renovate pull request that stays red is a real finding: read the failing check before closing it or pinning the old version.
 
-## The line budget
+## The size of the code
 
-The scripts in `bin/` stay within 247 lines of code (comments and blank lines are not counted; `tests/docs_test.sh` checks it). A change that needs a line gives one back: first by removing what is no longer needed, not by joining statements until a line is hard to read.
+Few lines is a goal, not a limit ([decision 0006](docs/decisions/0006-small-is-a-goal-not-a-cap.md)). A fix that needs lines takes them, and never joins statements to save one. Look first for something no longer needed to remove.
+
+The size the project publishes must be true. If the scripts in `bin/` grow past the number in the README (comments and blank lines are not counted), the same pull request updates "N lines of Bash" wherever it appears; `tests/docs_test.sh` names each place.
 
 ## Commit messages
 

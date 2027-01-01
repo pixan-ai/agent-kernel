@@ -16,6 +16,6 @@ What is planned, what is being looked at, and what the project will not do. It c
 ## Will not do
 
 - Patch Claude Code or the Telegram plugin, or write a custom agent loop: the project runs the official tools as they are.
-- Grow the agent beyond its budget of 247 lines of Bash without removing as much.
+- Add code that an official setting, hook or plugin can replace. Small is a goal, not a cap ([decision 0006](decisions/0006-small-is-a-goal-not-a-cap.md)).
 - Host agents for others, or sell plans, services or add-ons.
 - Ask for a key in a chat, or keep anyone's keys.

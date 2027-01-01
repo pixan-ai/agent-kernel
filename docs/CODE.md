@@ -2,9 +2,9 @@
 
 How every piece of agent-kernel works: each script in `bin/`, step by step, and each file of the policy. Read it next to the code; the scripts' own comments say why each line is there. For the big picture first, see [ARCHITECTURE.md](ARCHITECTURE.md); for what is protected and what is not, [THREAT-MODEL.md](THREAT-MODEL.md).
 
-## The budget
+## The size
 
-The scripts in `bin/` are the only code the project writes. Their lines of code (comments and blank lines not counted) are held to **247** by `tests/docs_test.sh`, which also checks that this table is right:
+The scripts in `bin/` are the only code the project writes. They are at most **247 lines of Bash** (comments and blank lines not counted). That is a goal and not a cap ([decision 0006](decisions/0006-small-is-a-goal-not-a-cap.md)); `tests/docs_test.sh` checks that the code is not larger than this number and that this table is right:
 
 | Script | Lines | Role |
 |---|---|---|

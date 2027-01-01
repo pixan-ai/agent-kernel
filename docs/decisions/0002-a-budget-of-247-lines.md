@@ -1,6 +1,6 @@
 # 0002. A budget of 247 lines
 
-**Status:** Accepted (2026-11-23). Replaces "less than 300 lines".
+**Status:** Replaced by [0006](0006-small-is-a-goal-not-a-cap.md) (2027-01-01). Accepted 2026-11-23, when it replaced "less than 300 lines".
 
 **Decision.** The agent's own Bash, the scripts in `bin/`, stays within 247 lines of code (comments and blank lines not counted). A test holds it. A change that needs a line gives one back, first by removing what is no longer needed.
 

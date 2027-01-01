@@ -23,14 +23,14 @@ agent-kernel takes a third path: run the official tools as they are, in a contai
 |---|---|---|
 | **Individuals** | Professionals and technical people who want their own assistant on their phone, on their own Claude subscription | One agent, installed in about 20 minutes on Railway or their own server, with a prompt that lets their own AI assistant guide them |
 | **Teams and companies** | Small teams that want several agents, each for a person or a role, that see each other and report in a shared group | A fleet on their own server or Railway account, with a Console API key and a weekly human review |
-| **Builders and learners** | People who study or build agents | A small, readable reference: the whole agent layer fits in 247 lines, with every decision and lesson written down |
+| **Builders and learners** | People who study or build agents | A small, readable reference: the whole agent layer fits in 247 lines of Bash, with every decision and lesson written down |
 
 It is **not** for: anyone who needs a hard sandbox around the agent (see the [threat model](THREAT-MODEL.md)), multi-tenant hosting of strangers' agents, or regulated workloads that need an audited product.
 
 ## What makes it different
 
 - **Only official components.** Claude Code and the Telegram plugin are Anthropic's, installed with Anthropic's installer during your own build. The published image carries no Anthropic software.
-- **Small enough to read.** 247 lines of Bash, held by a test. Behaviour lives in Markdown you can read and change.
+- **Small enough to read.** 247 lines of Bash, a number a test keeps true. Behaviour lives in Markdown you can read and change.
 - **Yours.** Your Claude key, your bot, your host, your data on your volume. Nothing goes through Pixan.
 - **Honest about its limits.** A published threat model, a list of what is verified and what is not, and the lessons from earlier fleets.
 - **Verifiable.** Signed images with an SBOM and provenance, an OpenSSF Best Practices badge (passing), an OpenSSF Scorecard, and a test for every change.

@@ -64,8 +64,8 @@ Replace it: a new token from @BotFather (`/revoke`), a new `claude setup-token` 
 **Is this made by Anthropic?**
 No. It is an independent open-source project that runs Anthropic's official Claude Code and Telegram plugin, unmodified.
 
-**Why only 247 lines?**
-So that anyone can read and audit what was added to the official tools. A test holds the number ([CODE.md](CODE.md)).
+**Why only 247 lines of Bash?**
+So that anyone can read and audit what was added to the official tools. It is a goal, not a cap: a fix that needs more lines takes them, and a test keeps the published number true ([CODE.md](CODE.md)).
 
 **How do I update?**
 It depends on how the agent was installed: from the one-click Railway template, from your own copy of the repository on Railway, or on your own server. Each path is in [GETTING-STARTED.md, Updates](GETTING-STARTED.md#updates-and-how-to-go-back).
