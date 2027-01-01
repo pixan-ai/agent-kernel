@@ -11,7 +11,7 @@ cat > "$STUBS/claude" <<'EOF'
 #!/usr/bin/env bash
 # Stub Claude: record where it keeps its config, then behave as CLAUDE_STUB says.
 echo "$CLAUDE_CONFIG_DIR" > /data/claude-config-dir; printf '%s' "${@: -1}" > /data/claude-prompt
-case "${CLAUDE_STUB:-ok}" in ok) echo "five AI headlines";; echo) echo "${@: -1}"; echo "noise on stderr" >&2;; fail) echo "boom" >&2; exit 1;; limit) echo "Claude usage limit reached"; exit 1;; hang) sleep 30;; long) jq -nr --argjson n "$LEN" '[range(2000) | "\(.)ñ"] | add | .[0:$n]';; esac
+case "${CLAUDE_STUB:-ok}" in ok) echo "five AI headlines";; echo) echo "${@: -1}"; echo "noise on stderr" >&2;; fail) echo "boom" >&2; exit 1;; limit) echo "Claude usage limit reached"; exit 1;; hang) sleep 30;; long) jq -nr --argjson n "$LEN" '[range(3000) | "\(.)ñ"] | add | .[0:$n]';; esac
 EOF
 cat > "$STUBS/curl" <<'EOF'
 #!/usr/bin/env bash
