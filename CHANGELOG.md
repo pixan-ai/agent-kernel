@@ -28,6 +28,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Changed
 
+- **247 lines is a goal now, not a cap** (decision 0006, which replaces 0002). A fix that needs lines takes them. `tests/docs_test.sh` no longer fails because the scripts pass 247; it fails when they are larger than the number the README publishes, or when the documents give different numbers.
+- ARCHITECTURE.md states the recovery goal for a dead Telegram channel, 5 to 10 minutes, which is what the watchdog does on purpose; a test ties it to the watchdog's schedule. The watchdog is unchanged.
 - A release tag now creates the GitHub Release itself, with signed assets: the image digest signed keyless with `cosign sign-blob` (`*.sigstore.json`) and the image's SLSA provenance (`*.intoto.jsonl`), what OpenSSF Scorecard's Signed-Releases check looks for. The three releases so far (1.0.0 to 1.2.0) have none. `docs/RELEASING.md` says how to verify them. Found while writing the project's book.
 - **SECURITY.md says how changes are reviewed with a single maintainer**: required CI, a test that fails first, an AI code review and published external reviews, and why the Scorecard's Code-Review check stays low on purpose. Its scope now names `policy/CLAUDE.md` and `host/launchpad/`, which gives an agent one command that runs as root. Found while writing the project's book.
 - One tagline: "Claude Code-based 24/7 personal agent in 247 lines of Bash", in the README, the Railway template's overview and its suggested description; a test keeps the three equal. GitHub's About and the website are set by hand to the same words.

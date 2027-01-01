@@ -33,6 +33,7 @@ One volume at `/data`:
 - `claude` exits: the container exits with status 1 and restarts.
 - Credential error: the `StopFailure` hook sends a Telegram alert to the owner.
 - A turn that has not ended ten minutes after a message came in, a plan limit past 80%, or the Telegram plugin gone while Claude runs: `watchdog.sh` tells the owner (and restarts Claude for the plugin). A private message from the owner that got no reply is `unsent.sh`'s job.
+- **Recovery goal:** 5 to 10 minutes from the Telegram plugin dying to the restart, plus the time the restart takes. The watchdog runs every five minutes and acts on the second sighting in a row, on purpose: one sighting may be a plugin still starting, and a wrong restart interrupts the owner's work. Recovery in under two minutes is not a goal.
 - Down for more than five minutes: the next start tells the owner from when to when. Anything else: `bin/screen.sh`.
 
 ## Permission profiles

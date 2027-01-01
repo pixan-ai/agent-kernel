@@ -147,7 +147,8 @@ for f in README.md docs/GETTING-STARTED.md docs/DEPLOY-LINUX.md docs/DEPLOY-RAIL
 check "the guide has a section on running the agent in Telegram" bash -c 'sed -n "/^## 9\. Running it in Telegram/,/^## /p" docs/GETTING-STARTED.md | grep -q "supergroup" && sed -n "/^## 9\. Running it in Telegram/,/^## /p" docs/GETTING-STARTED.md | grep -q "two-step verification"'
 check "the guide says how long until Railway shows Sleeping" grep -q "about 13 minutes" docs/GETTING-STARTED.md
 # One tagline everywhere the project describes itself (GitHub's About, the Railway template, the site copy it).
-TAG="Claude Code-based 24/7 personal agent in 247 lines of Bash"
+said=$(grep -m1 -oE "[0-9]+ lines of Bash" README.md)
+TAG="Claude Code-based 24/7 personal agent in $said"
 for f in README.md docs/railway-template-overview.md docs/DEPLOY-RAILWAY.md; do check "$f carries the tagline" bash -c 'tr -d "*" < "$1" | grep -qF "$2"' _ "$f" "$TAG"; done
 # Drifts found while writing the project's book: each number or name the docs give is read from where the code sets it.
 n=$(wc -l < bin/doorbell.js); c=$(grep -cvE '^[[:space:]]*(//|$)' bin/doorbell.js)
@@ -163,6 +164,12 @@ check "MEMORY.md states the cap the dream writes MEMORY.md to (${cap:-none found
 shown=$(jq -r '.hooks.SessionStart[0].hooks[1].command' policy/managed-settings.json | grep -oE 'head -c [0-9]+' | grep -oE '[0-9]+$'); dream=${cap%% *}
 check "the dream's cap (${dream:-none}) fits in what the start hook shows of MEMORY.md (${shown:-none}), and that leaves room under a hook's 10000 characters" test "${dream:-99999}" -lt "${shown:-0}" -a "${shown:-99999}" -le 9500
 check "Claude Code's own memory is switched off in the image, so the agent has one memory (docs/LEARNINGS.md)" grep -q 'CLAUDE_CODE_DISABLE_AUTO_MEMORY=1' Dockerfile
-# 247 is a budget, not a target: a 24/7 agent within 247 lines. A change that needs a line finds one to give back (CONTRIBUTING.md).
-check "README's \"within 247 lines of Bash\" holds: $lines lines of code in bin/*.sh" test "$lines" -le 247
+# No cap on the code (decision 0006), but the size the project publishes is never smaller than the real one, and is the same everywhere.
+check "README's \"$said\" holds: $lines lines of code in bin/*.sh (if it grew, update the number: CONTRIBUTING.md)" test "$lines" -le "${said%% *}"
+for f in docs/PRODUCT.md docs/BUSINESS-MODEL-CANVAS.md docs/CODE.md docs/FAQ.md docs/railway-template-overview.md docs/DEPLOY-RAILWAY.md; do
+  check "$f gives the same size as README ($said)" test "$(grep -oE '[0-9]+ lines of Bash' "$f" | sort -u)" = "$said"
+done
+# The recovery goal is what the watchdog does: two sightings in a row, one per run.
+every=$(grep -oP '^\*/\K[0-9]+(?= .*watchdog\.sh)' bin/system.cron)
+check "ARCHITECTURE.md's recovery goal is two runs of the watchdog (every ${every:-?} minutes)" grep -qF "**Recovery goal:** $every to $((every * 2)) minutes" docs/ARCHITECTURE.md
 echo "$FAILS failed"; exit $((FAILS > 0))
