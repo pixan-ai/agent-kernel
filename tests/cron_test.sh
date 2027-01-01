@@ -11,7 +11,7 @@ cat > "$STUBS/claude" <<'EOF'
 #!/usr/bin/env bash
 # Stub Claude: record where it keeps its config, then behave as CLAUDE_STUB says.
 echo "$CLAUDE_CONFIG_DIR" > /data/claude-config-dir; printf '%s' "${@: -1}" > /data/claude-prompt
-case "${CLAUDE_STUB:-ok}" in ok) echo "five AI headlines";; echo) echo "${@: -1}"; echo "noise on stderr" >&2;; fail) echo "boom" >&2; exit 1;; limit) echo "Claude usage limit reached"; exit 1;; hang) sleep 30;; esac
+case "${CLAUDE_STUB:-ok}" in ok) echo "five AI headlines";; echo) echo "${@: -1}"; echo "noise on stderr" >&2;; fail) echo "boom" >&2; exit 1;; limit) echo "Claude usage limit reached"; exit 1;; hang) sleep 30;; long) jq -nr --argjson n "$LEN" '[range(2000) | "\(.)ñ"] | add | .[0:$n]';; esac
 EOF
 cat > "$STUBS/curl" <<'EOF'
 #!/usr/bin/env bash
@@ -117,8 +117,14 @@ check "unanswered: a message left 15 minutes without an end of turn -> the owner
 check "...once, not every five minutes" test ! -s /data/curl-args
 check "the daily recycle's command (pkill) exists" test -x /usr/bin/pkill
 check "the daily recycle is at 4:00, after the 3:30 backup (audit, M9)" bash -c 'grep -qx "0 4 \* \* \* pkill -x script" "$0" && grep -qx "30 3 \* \* \* backup.sh" "$0"' "$BIN/system.cron"
-fresh; : > /data/curl-args; env PATH="$STUBS:$BIN:$PATH" "$BIN/notify.sh" "$(printf 'a%.0s' {1..5000})"
-check "notify.sh sends a 5000-character message as its first 4000, within Telegram's limit (found writing the book)" grep -qE 'text=a{4000}$' /data/curl-args
+# Telegram takes 4096 characters a message: a longer text goes in parts, in order, and the record is exactly what was sent (AK-03).
+parts() { sed -n 's/.* --data-urlencode text=//p' /data/curl-args; }
+whole() { [ "$(parts | wc -l)" = "$1" ] && ! grep -qE '.{4001}' <<<"$(parts)" && [ "$(parts | tr -d '\n')" = "$(jq -r .text /data/workspace/sent.jsonl)" ] && [ "$(jq '.text | length' /data/workspace/sent.jsonl)" = "$LEN" ]; }
+while read -r LEN n; do fresh; : > /data/curl-args; job CLAUDE_STUB=long LEN="$LEN"
+  check "a job's answer of $LEN characters reaches Telegram whole, in $n message(s) of up to 4000, and is recorded as sent" whole "$n"
+done <<< $'3999 1\n4000 1\n4001 2\n4500 2\n8001 3'
+fresh; : > /data/curl-args; echo 1500ñ > /data/telegram-refuses; job CLAUDE_STUB=long LEN=8001
+check "Telegram refuses a later part -> the rest is not sent, the owner is told and the answer is not recorded as sent" bash -c '[ "$(grep -c "text=" /data/curl-args)" = 3 ] && tail -1 /data/curl-args | grep -q "could not be delivered" && [ ! -e /data/workspace/sent.jsonl ]'
 check "the image's crontab is valid for supercronic (missing supercronic fails, never skips)" supercronic -quiet -test "$BIN/system.cron"
 rm -rf "$STUBS"
 echo "$FAILS failed"; exit $((FAILS > 0))
