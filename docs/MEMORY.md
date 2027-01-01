@@ -6,8 +6,8 @@ A conversation that never ends gets more expensive with every message, because t
 
 1. Every night at 4:00 the agent is recycled (`bin/system.cron` stops Claude's terminal, `pkill -x script`; `start.sh` exits and the host restarts the container). If the agent is asleep then ([SLEEP.md](SLEEP.md)), there is no terminal to stop and `pkill` does nothing: the dream waits for the next time the agent goes to sleep or its container starts (unless it already ran on the way to sleep).
 2. Before Claude starts again, `bin/dream.sh` gives a separate, short-lived Claude everything that was said since the last dream: the messages received and the agent's replies, without tool results.
-3. That Claude rewrites `/data/workspace/MEMORY.md` (who is who, decisions, commitments and open tasks, lessons; at most 150 lines and 15000 characters) and writes the day's account to `/data/workspace/memory/YYYY-MM-DD.md`.
-4. The agent starts a **new conversation**. A hook shows it `MEMORY.md` at the start of every session, so it knows what it kept.
+3. That Claude rewrites `/data/workspace/MEMORY.md` (who is who, decisions, commitments and open tasks, lessons; at most 150 lines and 8000 characters) and writes the day's account to `/data/workspace/memory/YYYY-MM-DD.md`.
+4. The agent starts a **new conversation**. A hook of its own shows it `MEMORY.md` at the start of every session, so it knows what it kept.
 
 An agent that sleeps when idle ([SLEEP.md](SLEEP.md)) dreams when its container starts and each time it goes to sleep (`start.sh` runs `dream.sh` at the top of every turn of its loop, before waiting for a message), if its last dream was more than 20 hours ago; not between waking and Claude starting. Nothing said since the last dream means no dream.
 
@@ -21,7 +21,9 @@ An agent that sleeps when idle ([SLEEP.md](SLEEP.md)) dreams when its container 
 
 - The dream is a summary made by a model: it can leave out something you cared about. Check `MEMORY.md` now and then, or ask the agent "what do you remember about …".
 - If the dream fails (no quota, timeout), nothing is lost: the conversation simply continues and the dream is tried again at the next start. The error is in `/data/cron/dream.err`.
-- **A memory that outgrows what is shown.** Seen after months with earlier agents: the index passed the size that is loaded, the end was cut in silence and the agent lost entries without knowing. Here the dream rewrites the index every night to at most 150 lines and 15000 characters, and if the file is ever over 20000 characters the agent is told at the start of the session that it is missing the end and must shorten it.
+- **A memory that outgrows what is shown.** Seen after months with earlier agents: the index passed the size that is loaded, the end was cut in silence and the agent lost entries without knowing. Here the dream rewrites the index every night to at most 150 lines and 8000 characters, and if the file is ever over 9000 bytes the agent is told at the start of the session that it is missing the end and must shorten it.
+- **Why so small.** Claude Code shows a hook's output whole only up to 10,000 characters; over that the model gets a preview of about 2 KB and the path of a file. Until 2026-12-05 the dream was allowed 15000 characters and the hook showed 20000: a memory between those sizes would have reached the agent as its first 2 KB, without the end mark and without the notice, which was the part cut off. Measured on the pinned Claude Code (2.1.326) with the policy's own hook: a `MEMORY.md` of 9,000 characters arrived whole, one of 9,700 arrived as 2,184 characters. The limit is per hook, so the memory now has a hook to itself.
+- **Claude Code's own memory is off** (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in the image). It is a second index that nothing prunes and whose end is cut at load (200 lines or 25,000 characters): one memory, the one the dream keeps short.
 - The dream uses the owner's Claude plan: one short run a day.
 - The agent is unavailable for a minute or two while it dreams.
 - `MEMORY.md` is in the backup ([BACKUP.md](BACKUP.md)) with the rest of the workspace.
@@ -40,6 +42,7 @@ Where these rules came from: [LEARNINGS.md](LEARNINGS.md).
 
 ## Verified
 
+- With the pinned Claude Code, outside a container (2026-12-05): what the model receives of the start hook for a `MEMORY.md` of 9,000, 9,700, 14,900 and 21,000 characters, read from the session's transcript; and that two hooks of 7,000 characters each both arrive whole. Not verified: the same in interactive mode inside the image, and the effect of switching Claude Code's own memory off (the variable is in its documentation and in the binary).
 - In CI (`tests/dream_test.sh`): what the dream is given, that it dreams once a day and only when something was said, that a failed dream leaves the conversation intact; the memory reaching the new session (`tests/policy_test.sh`); the dream running before Claude starts (`tests/start_test.sh`).
 - With a real Claude, outside a container (2026-11-12): a two-message conversation became a correct `MEMORY.md` and a daily file, using only the file tools.
 - On Railway (2026-11-17): both agents' dreams, under the managed policy, wrote the day's file and rewrote `MEMORY.md`.
