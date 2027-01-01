@@ -18,7 +18,7 @@ The scripts in `bin/` are the only code the project writes. Their lines of code 
 | `bin/backup.sh` | 13 | Encrypted backup and restore |
 | `bin/unsent.sh` | 10 | Makes sure the owner's private message gets an answer |
 | `bin/watchdog.sh` | 10 | Three checks every five minutes |
-| `bin/notify.sh` | 5 | Sends one Telegram message |
+| `bin/notify.sh` | 5 | Sends one Telegram message, in parts if it is long |
 | `bin/screen.sh` | 1 | Shows the agent's screen as text |
 
 Two files in `bin/` are not Bash and are not counted: `bin/system.cron` (three schedule lines) and `bin/doorbell.js` (a 13-line listener, 10 lines of code, run by Bun while the agent sleeps). Both are explained below.
@@ -83,7 +83,7 @@ Tests: `tests/cron_test.sh`; `tests/policy_test.sh` tests the pending mark and t
 
 ### `bin/notify.sh`
 
-Sends one Telegram message, to the owner or to a given chat. The token comes from the plugin's private file and goes to `curl` through stdin; the owner comes from the host's variable when there is one, because the file can be written from the agent's shell and the variable cannot.
+Sends one Telegram message, to the owner or to a given chat. The token comes from the plugin's private file and goes to `curl` through stdin; the owner comes from the host's variable when there is one, because the file can be written from the agent's shell and the variable cannot. Telegram takes 4096 characters a message, so a longer text goes in parts of 4000; if one is refused, the rest is not sent and the script fails.
 
 ### `bin/config.sh`
 
