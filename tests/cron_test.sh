@@ -122,7 +122,7 @@ parts() { sed -n 's/.* --data-urlencode text=//p' /data/curl-args; }
 whole() { [ "$(parts | wc -l)" = "$1" ] && ! grep -qE '.{4001}' <<<"$(parts)" && [ "$(parts | tr -d '\n')" = "$(jq -r .text /data/workspace/sent.jsonl)" ] && [ "$(jq '.text | length' /data/workspace/sent.jsonl)" = "$LEN" ]; }
 while read -r LEN n; do fresh; : > /data/curl-args; job CLAUDE_STUB=long LEN="$LEN"
   check "a job's answer of $LEN characters reaches Telegram whole, in $n message(s) of up to 4000, and is recorded as sent" whole "$n"
-done <<< $'3999 1\n4000 1\n4001 2\n4500 2\n8001 3'
+done <<< $'3999 1\n4000 1\n4001 2\n4500 2\n8001 3\n9000 3'
 fresh; : > /data/curl-args; echo 1500ñ > /data/telegram-refuses; job CLAUDE_STUB=long LEN=8001
 check "Telegram refuses a later part -> the rest is not sent, the owner is told and the answer is not recorded as sent" bash -c '[ "$(grep -c "text=" /data/curl-args)" = 3 ] && tail -1 /data/curl-args | grep -q "could not be delivered" && [ ! -e /data/workspace/sent.jsonl ]'
 check "the image's crontab is valid for supercronic (missing supercronic fails, never skips)" supercronic -quiet -test "$BIN/system.cron"
