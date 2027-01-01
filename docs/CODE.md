@@ -103,7 +103,7 @@ Runs one scheduled job: a separate, one-shot Claude (`claude -p`) with its own c
 
 ### `bin/dream.sh`
 
-The daily memory. At most once every 20 hours, and only if something was said: a separate Claude with file tools only reads the conversations since the last dream (messages and replies, no tool results) and rewrites `MEMORY.md` and a daily file. The dream counts as done only if the daily file was written; then the next start opens a clean conversation. A failure changes nothing, and is told once a day. Test: `tests/dream_test.sh`.
+The daily memory. At most once every 20 hours, and only if something was said: a separate Claude with no tools is given `MEMORY.md` and the conversations since the last dream (messages and replies, no tool results) and answers with the new memory and the day's account. The script writes both files, `MEMORY.md` last and at once. The dream counts as done only if the answer has both parts and both files were written; then the next start opens a clean conversation. A failure changes nothing, and is told once a day. Test: `tests/dream_test.sh`.
 
 ### `bin/doorbell.sh` and `bin/doorbell.js`
 
